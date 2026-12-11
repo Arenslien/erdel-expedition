@@ -146,10 +146,26 @@ async function run() {
     const html = await fetch(`${BASE}${url}`).then((r) => r.text()).catch(() => '');
     check(`화면 주소 ${url} 도 같은 페이지`, html.includes('<title>에르델 원정기</title>'));
   }
-  const css = await fetch(`${BASE}/style.css`);
-  check('정적 파일(style.css)', css.status === 200 && css.headers.get('content-type').includes('text/css'));
-  const router = await fetch(`${BASE}/src/core/Router.js`);
-  check('화면 라우터 모듈(/src/core/Router.js)', router.status === 200 && router.headers.get('content-type').includes('javascript'));
+  const css = await fetch(`${BASE}/src/styles/base.css`);
+  check('정적 파일(base.css)', css.status === 200 && css.headers.get('content-type').includes('text/css'));
+  // 화면 모듈: index.html → main.js → 각 import 가 전부 200 + javascript 인지 (빌드 없이 브라우저가 그대로 불러오므로)
+  const seen = new Set();
+  const unloaded = [];
+  const walk = async (url) => {
+    if (seen.has(url)) return;
+    seen.add(url);
+    const res = await fetch(`${BASE}${url}`);
+    if (res.status !== 200 || !res.headers.get('content-type').includes('javascript')) { unloaded.push(url); return; }
+    const src = await res.text();
+    for (const [, rel] of src.matchAll(/^import .* from '([^']+)';$/gm)) await walk(new URL(rel, `http://x${url}`).pathname);
+    for (const [, rel] of src.matchAll(/^  static css = new URL\('([^']+\.css)', import\.meta\.url\);$/gm)) {
+      const cssUrl = new URL(rel, `http://x${url}`).pathname;
+      const r = await fetch(`${BASE}${cssUrl}`);
+      if (r.status !== 200) unloaded.push(cssUrl);
+    }
+  };
+  await walk('/src/main.js');
+  check(`화면 모듈 ${seen.size}개와 css 모두 불러옴`, seen.size > 10 && !unloaded.length, unloaded.join(', '));
   const missing = await fetch(`${BASE}/game/AB12/extra`);
   check('없는 주소는 404', missing.status === 404, String(missing.status));
   const escape = await fetch(`${BASE}/..%2f..%2fpackage.json`);

@@ -1,0 +1,30 @@
+/* 공통: 색 변수 · 리셋 · 버튼/입력 · 유틸 · 화면 틀 */
+:root {
+  --bg: #0f1115; --bg2: #161a21; --bg3: #1e232c; --line: #2a303b;
+  --fg: #d7dbe2; --dim: #7c8594; --accent: #e6b450; --good: #7fd88f; --bad: #ef6b6b;
+  --mp: #6aa8ff; --chat: #c8cdd6; --act: #f0c674; --ai: #b9a3ff; --env: #7fb8c6;
+  --font: "D2Coding", "Consolas", "Malgun Gothic", "Apple SD Gothic Neo", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.55 var(--font); }
+button { font: inherit; color: var(--fg); background: var(--bg3); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: .4; cursor: default; }
+button.big { font-size: 17px; padding: 12px 22px; }
+button.tiny { padding: 2px 8px; font-size: 12px; }
+button.link { background: none; border: none; color: var(--dim); text-decoration: underline; }
+button.primary { border-color: var(--accent); color: var(--accent); }
+button.danger { border-color: #6b2a2a; color: var(--bad); }
+input { font: inherit; color: var(--fg); background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; outline: none; }
+input:focus { border-color: var(--accent); }
+.hidden { display: none !important; }
+.dim { color: var(--dim); }
+.small { font-size: 12px; }
+.row { display: flex; gap: 6px; align-items: center; }
+.spacer { flex: 1; }
+
+/* 화면 */
+.screen { position: fixed; inset: 0; overflow: auto; }
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+h1 { margin: 10px 0 4px; font-size: 24px; letter-spacing: 2px; }
+h2 { font-size: 18px; }

@@ -1,0 +1,5 @@
+.cls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; max-width: 760px; width: 100%; }
+.cls-card { text-align: left; padding: 12px; background: var(--bg2); }
+.cls-card b { color: var(--accent); font-size: 16px; }
+.cls-card .stats { font-size: 12px; color: var(--dim); margin: 6px 0; }
+.cls-card .sk { font-size: 12px; }

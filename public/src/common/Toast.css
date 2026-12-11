@@ -1,0 +1,3 @@
+#toast { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); background: #2a1f1f; color: #ffd0d0; border: 1px solid #5a3030; padding: 8px 14px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 30; max-width: 90vw; }
+#toast.show { opacity: 1; }
+#toast.info { background: #1f2a22; color: #d0ffd8; border-color: #30573a; }

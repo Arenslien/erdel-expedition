@@ -5,48 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>에르델 원정기</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>⚔</text></svg>">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/src/styles/base.css">
+<link rel="stylesheet" href="/src/screens/game/legacyGame.css">
 </head>
 <body>
 
-<!-- 로그인 -->
-<section id="scr-login" class="screen center">
-  <pre class="logo">
- ███████╗██████╗ ██████╗ ███████╗██╗
- ██╔════╝██╔══██╗██╔══██╗██╔════╝██║
- █████╗  ██████╔╝██║  ██║█████╗  ██║
- ██╔══╝  ██╔══██╗██║  ██║██╔══╝  ██║
- ███████╗██║  ██║██████╔╝███████╗███████╗
- ╚══════╝╚═╝  ╚═╝╚═════╝ ╚══════╝╚══════╝</pre>
-  <h1>에르델 원정기</h1>
-  <p class="dim">강의 중 졸음 퇴치 멀티플레이 텍스트 RPG · ESC = 보스키</p>
-  <form id="f-login" class="row">
-    <input id="in-name" maxlength="4" placeholder="닉네임 (2글자)" autocomplete="off" required>
-    <button>시작</button>
-  </form>
-  <p class="dim small">같은 닉네임으로 다시 접속하면 캐릭터가 이어집니다.</p>
-</section>
-
-<!-- 직업 선택 -->
-<section id="scr-class" class="screen center hidden">
-  <h2><span id="cls-name"></span>, 직업을 고르세요</h2>
-  <div id="cls-list" class="cls-grid"></div>
-</section>
-
-<!-- 로비 -->
-<section id="scr-lobby" class="screen center hidden">
-  <h2 id="lobby-hello"></h2>
-  <p class="dim" id="lobby-ai"></p>
-  <div class="lobby-box">
-    <button id="b-create" class="big">⚔ 새 원정대 만들기</button>
-    <div class="or">또는</div>
-    <form id="f-join" class="row">
-      <input id="in-code" maxlength="4" placeholder="방 코드" autocomplete="off">
-      <button>참가</button>
-    </form>
-  </div>
-  <button id="b-logout" class="link">다른 닉네임으로</button>
-</section>
+<div id="app"></div>
 
 <!-- 게임 -->
 <section id="scr-game" class="screen hidden">
@@ -84,8 +48,6 @@
 
 <!-- 모달 -->
 <div id="modal" class="hidden"><div id="modal-box"></div></div>
-<div id="toast"></div>
-<div id="conn" class="hidden">서버 연결 중…</div>
 
 <!-- 보스키 -->
 <div id="boss" class="hidden">
@@ -107,6 +69,6 @@
   </div>
 </div>
 
-<script type="module" src="/client.js"></script>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>
