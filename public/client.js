@@ -140,11 +140,19 @@ function addLog(e) {
 
 // ───────── 렌더 ─────────
 // 텍스트 막대: HP ■■■■■■■■□□ (78 / 105)
-function tbar(label, a, b, cells = 10) {
+// 칸(라벨 · 막대 · 수치)으로 나눠 돌려준다 — 격자 정렬용
+function barParts(label, a, b, cells = 10) {
   const ratio = Math.max(0, Math.min(1, a / Math.max(1, b)));
   let full = Math.round(ratio * cells);
   if (a > 0 && full === 0) full = 1;
-  return h('div', { class: 'tbar' }, `${label} ${'■'.repeat(full)}${'□'.repeat(cells - full)} (${a} / ${b})`);
+  return [
+    h('span', { class: 'g-lb' }, label),
+    h('span', { class: 'g-cells' }, '■'.repeat(full) + '□'.repeat(cells - full)),
+    h('span', { class: 'g-num' }, `(${a} / ${b})`),
+  ];
+}
+function tbar(label, a, b, cells = 10) {
+  return h('div', { class: 'tbar' }, barParts(label, a, b, cells));
 }
 
 function render() {
@@ -275,10 +283,12 @@ function renderParty() {
   for (const p of S.party) {
     const fx = S.combat?.partyFx?.[p.name] || [];
     const chosen = S.combat && S.combat.chosen.includes(p.name);
+    // 3열 격자: [이름|HP|MP] [직업 Lv|막대|막대] [상태|수치|수치]
     box.append(h('div', { class: 'pm' + (p.name === myName ? ' me' : '') + (p.hp <= 0 ? ' down' : '') },
-      h('div', { class: 'top' }, h('b', {}, `${p.name} `), h('span', { class: 'dim' }, `${p.clsName} Lv${p.level}`),
-        h('span', {}, `${p.hp <= 0 ? '💀' : ''}${p.poison ? '🤢' : ''}${p.choosing ? '📘' : ''}${chosen ? ' ✔' : ''}`)),
-      tbar('HP', p.hp, p.maxHp), tbar('MP', p.mp, p.maxMp),
+      h('b', { class: 'g-lb' }, p.name),
+      h('span', { class: 'dim' }, `${p.clsName} Lv${p.level}`),
+      h('span', { class: 'g-num' }, `${p.hp <= 0 ? '💀' : ''}${p.poison ? '🤢' : ''}${p.choosing ? '📘' : ''}${chosen ? ' ✔' : ''}`),
+      barParts('HP', p.hp, p.maxHp), barParts('MP', p.mp, p.maxMp),
       fx.length ? h('div', { class: 'fx' }, fx.join(' · ')) : null,
     ));
   }

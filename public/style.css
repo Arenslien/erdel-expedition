@@ -86,7 +86,10 @@ h2 { font-size: 18px; }
 .enemy .st { font-size: 11px; color: #ffb38a; }
 
 /* 텍스트 막대 */
-.tbar { font-size: 12px; white-space: pre; line-height: 1.6; font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; letter-spacing: 1px; }
+.tbar, .pm { display: grid; grid-template-columns: 3em auto 12ch; justify-content: start; column-gap: 8px; font-size: 12px; line-height: 1.6; white-space: pre; }
+.g-lb { text-align: left; }
+.g-cells { font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; letter-spacing: 1px; }
+.g-num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* 바 (미사용) */
 .bar { height: 6px; background: #2a2f38; border-radius: 3px; overflow: hidden; margin: 2px 0; }
@@ -107,10 +110,9 @@ h2 { font-size: 18px; }
 
 /* 파티 */
 .pm { margin-bottom: 8px; }
-.pm .top { display: flex; justify-content: space-between; font-size: 13px; }
-.pm.me .top b { color: var(--accent); }
+.pm.me > b { color: var(--accent); }
 .pm.down { opacity: .5; }
-.pm .fx { font-size: 11px; color: #ffcf7a; }
+.pm .fx { grid-column: 1 / -1; font-size: 11px; color: #ffcf7a; white-space: normal; }
 .chosen { color: var(--good); font-size: 11px; }
 
 /* 지도 */
