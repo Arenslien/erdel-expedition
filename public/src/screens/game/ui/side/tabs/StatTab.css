@@ -1,9 +1,12 @@
 /* 4열 표 [항목|값|항목|값]. 색은 오른쪽 UI의 홀로그램 변수(UiLayout.css)를 쓴다. */
-.st { display: grid; grid-template-columns: auto 1fr auto 1fr; column-gap: 6px; font-size: 12px; line-height: 1.6; }
+.st { display: grid; grid-template-columns: var(--lbl) 1fr auto 1fr; column-gap: var(--gap); font-size: 12px; line-height: 1.6; }
 .st-k { color: var(--holo-mid); white-space: nowrap; }
 .st-v { color: var(--holo-fg); text-shadow: 0 0 3px var(--holo-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .st-span { grid-column: 2 / -1; }
-.st-bar { grid-column: 2 / 4; color: var(--holo); text-shadow: 0 0 4px var(--holo-dim); white-space: nowrap; overflow: hidden; }
+/* XP: 파티 막대와 같은 3열 [항목 | 막대 | 수치(우측 정렬)] */
+.st-xp { grid-column: 1 / -1; display: grid; grid-template-columns: var(--lbl) minmax(0, 1fr) auto; column-gap: var(--gap); }
+.st-xp .g-cells { color: var(--holo); text-shadow: 0 0 4px var(--holo-dim); }
+.st-xp .g-num { color: var(--holo-fg); }
 
 /* 묶음 머리줄 */
 .st-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 11px; letter-spacing: 2px; color: var(--holo); }

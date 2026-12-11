@@ -1,4 +1,4 @@
-// 파티 목록. 3열 격자: [이름|HP|MP] [직업 Lv|막대|막대] [상태|수치|수치]
+// 파티 목록. 3열 격자 [항목 | 막대 | 수치]: 이름·직업 Lv·상태 / HP / MP
 import { Component } from '../../../../core/Component.js';
 import { h } from '../../../../core/dom.js';
 import { barParts } from '../../../../common/TextBar.js';
@@ -20,7 +20,7 @@ export class PartyPanel extends Component {
       h('b', { class: 'g-lb' }, p.name),
       h('span', {}, `${p.clsName} Lv${p.level}`),
       h('span', { class: 'g-num' }, marks),
-      barParts('HP', p.hp, p.maxHp, { tone: 'hp' }), barParts('MP', p.mp, p.maxMp, { tone: 'mp' }),
+      barParts('HP', p.hp, p.maxHp, { tone: 'hp', fill: true }), barParts('MP', p.mp, p.maxMp, { tone: 'mp', fill: true }),
       fx.length ? h('div', { class: 'fx' }, fx.join(' · ')) : null,
     );
   }

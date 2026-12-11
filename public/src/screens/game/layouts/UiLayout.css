@@ -1,7 +1,9 @@
 /* 오른쪽 UI: 패널 하나하나가 청록 홀로그램 창 (테두리·빛 번짐·모서리 꺾쇠·가로 주사선) */
 #side {
   --holo: #6ff3e6; --holo-mid: rgba(111, 243, 230, .75); --holo-dim: rgba(111, 243, 230, .45); --holo-fg: #eafffd;
-  width: 300px; padding: 6px; overflow-y: auto;
+  /* 간격 기준: 항목 칸 너비 + 칸 사이. 두 글자 항목(근력·이름)이면 글자 끝→값 = 3em - 2em + 6px = 18px */
+  --lbl: 3em; --gap: 6px;
+  width: 340px; padding: 6px; overflow-y: auto;
   border-left: 1px solid var(--holo-dim);
   background: repeating-linear-gradient(0deg, rgba(111, 243, 230, .025) 0 1px, transparent 1px 3px), #0b1013;
 }
@@ -16,9 +18,9 @@
 .panel::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
 .panel::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
 
-/* 패널 제목: ○ 지도 (4,4) ───── */
-.panel h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 12px; font-weight: normal; letter-spacing: 2px; color: var(--holo); text-shadow: 0 0 4px var(--holo-dim); }
-.panel h3::before { content: ''; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--holo); box-shadow: 0 0 5px var(--holo); }
+/* 패널 제목: ○ 지도 (4,4) ───── — ○는 항목 칸 안, 글자는 값 칸 시작선(항목 칸 + 간격)에서 시작 */
+.panel h3 { display: flex; align-items: center; gap: var(--gap); margin: 0 0 6px; font-size: 12px; font-weight: normal; letter-spacing: 2px; color: var(--holo); text-shadow: 0 0 4px var(--holo-dim); }
+.panel h3::before { content: ''; box-sizing: border-box; flex: none; width: 9px; height: 9px; margin-right: calc(var(--lbl) - 9px); border-radius: 50%; border: 1px solid var(--holo); box-shadow: 0 0 5px var(--holo); }
 .panel h3::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--holo-mid), transparent); }
 
 @media (max-width: 760px) {

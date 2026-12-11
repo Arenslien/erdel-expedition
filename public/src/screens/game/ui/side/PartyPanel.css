@@ -1,5 +1,5 @@
-/* 홀로그램 창 안쪽 폭에 맞게: 라벨·막대는 내용만큼, 수치가 나머지 */
-.pm { margin-bottom: 8px; grid-template-columns: auto auto 1fr; column-gap: 6px; }
+/* 3열 [항목 | 막대(남는 폭을 네모로 채움) | 수치(우측 정렬)]. 항목 칸·간격은 상태창과 같은 값 */
+.pm { margin-bottom: 8px; grid-template-columns: var(--lbl) minmax(0, 1fr) auto; column-gap: var(--gap); }
 .pm.me > b { color: var(--accent); }
 .pm.down { opacity: .5; }
 .pm .fx { grid-column: 1 / -1; font-size: 11px; color: #ffcf7a; white-space: normal; }

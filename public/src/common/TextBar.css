@@ -4,3 +4,4 @@
 .g-num { text-align: right; font-variant-numeric: tabular-nums; }
 .t-hp { color: var(--bad); }
 .t-mp { color: var(--mp); }
+.g-fill { min-width: 0; overflow: hidden; white-space: nowrap; }

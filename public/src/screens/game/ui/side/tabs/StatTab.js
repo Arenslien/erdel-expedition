@@ -1,12 +1,11 @@
 // 상태 탭: 모든 행이 같은 4열 격자 [항목|값|항목|값]에 맞춰 선다.
-// 이름·레벨은 값이 세 칸을 차지, XP는 막대가 2~3열·수치가 4열.
+// 이름·레벨·HP·MP는 값이 세 칸을 차지, XP는 파티 막대와 같은 3열 [XP | 막대 | 수치].
 // 칭호·7능력치·스탯 포인트는 아직 서버에 없어서 '-'로 자리만 잡아 둔다.
 import { Component } from '../../../../../core/Component.js';
 import { h } from '../../../../../core/dom.js';
 import { barParts } from '../../../../../common/TextBar.js';
 
 const NONE = '-';
-const XP_CELLS = 8; // 2~3열 폭에 들어가는 칸 수
 
 export class StatTab extends Component {
   static css = new URL('./StatTab.css', import.meta.url);
@@ -24,7 +23,7 @@ export class StatTab extends Component {
         this.pairs([['직업', `${me.clsName}(${me.role})`], ['칭호', val('title')]]),
         this.lines([['레벨', `Lv${me.level}`]]),
         this.xpRow(me),
-        this.pairs([['HP', `${me.hp} / ${st.hp}`], ['MP', `${me.mp} / ${st.mp}`]]),
+        this.lines([['HP', `${me.hp}/${st.hp}`], ['MP', `${me.mp}/${st.mp}`]]),
         this.head('능력치', ['스탯 포인트', val('statPoints')]),
         this.pairs([
           ['근력', NONE], ['민첩', NONE],
@@ -64,8 +63,7 @@ export class StatTab extends Component {
 
   xpRow(me) {
     if (me.xpNext === null || me.xpNext > 1e9) return this.lines([['XP', '최대 레벨']]);
-    const [, cells] = barParts('XP', me.xp, me.xpNext, { cells: XP_CELLS });
-    cells.classList.add('st-bar');
-    return [h('span', { class: 'st-k' }, 'XP'), cells, h('span', { class: 'st-v' }, `${me.xp} / ${me.xpNext}`)];
+    const [, cells, num] = barParts('XP', me.xp, me.xpNext, { fill: true });
+    return h('div', { class: 'st-xp' }, h('span', { class: 'st-k' }, 'XP'), cells, num);
   }
 }

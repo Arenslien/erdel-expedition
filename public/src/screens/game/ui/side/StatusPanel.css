@@ -1,3 +1,5 @@
-.tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+.status-wrap .panel { margin-bottom: 6px; }
+.tabs { display: flex; gap: 4px; }
 .tabs button { flex: 1; padding: 3px; font-size: 12px; background: rgba(111, 243, 230, .04); border-color: var(--holo-dim); color: var(--holo-mid); }
 .tabs button.on { background: rgba(111, 243, 230, .16); border-color: var(--holo); color: var(--holo-fg); box-shadow: 0 0 6px rgba(111, 243, 230, .35); }
+@media (max-width: 760px) { .status-wrap { min-width: 240px; display: flex; flex-direction: column; } .status-wrap .panel { flex: 1; } }
