@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "description": "강의실용 멀티플레이 텍스트 RPG — 에르델 원정기 (DEMO)",
   "type": "module",
-  "main": "server.js",
+  "main": "server/index.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node server/index.js",
     "test": "node tests/smoke.mjs"
   },
   "engines": {

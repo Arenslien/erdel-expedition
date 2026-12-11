@@ -1,9 +1,8 @@
 // 닉네임 단위 캐릭터 저장 (JSON 파일)
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ROOT } from '../../paths.js';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FILE = path.resolve(ROOT, process.env.SAVE_FILE || 'data/save.json');
 
 let db = { chars: {} };

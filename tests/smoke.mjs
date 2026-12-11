@@ -142,6 +142,16 @@ async function run() {
   check('/health 가 ok', health === 'ok', health);
   const page = await fetch(`${BASE}/`).then((r) => r.text()).catch(() => '');
   check('/ 가 게임 페이지(index.html)', page.includes('<title>에르델 원정기</title>'));
+  for (const url of ['/login', '/class', '/lobby', '/game/AB12']) {
+    const html = await fetch(`${BASE}${url}`).then((r) => r.text()).catch(() => '');
+    check(`화면 주소 ${url} 도 같은 페이지`, html.includes('<title>에르델 원정기</title>'));
+  }
+  const css = await fetch(`${BASE}/style.css`);
+  check('정적 파일(style.css)', css.status === 200 && css.headers.get('content-type').includes('text/css'));
+  const missing = await fetch(`${BASE}/game/AB12/extra`);
+  check('없는 주소는 404', missing.status === 404, String(missing.status));
+  const escape = await fetch(`${BASE}/..%2f..%2fpackage.json`);
+  check('public 밖 파일은 못 읽음', escape.status !== 200, String(escape.status));
 
   section('로그인 · 직업 선택');
   const a = new Player('가나');
