@@ -2,3 +2,4 @@
 .pm.me > b { color: var(--accent); }
 .pm.down { opacity: .5; }
 .pm .fx { grid-column: 1 / -1; font-size: 11px; color: #ffcf7a; white-space: normal; }
+.panel h3.party-title { color: var(--fg); }

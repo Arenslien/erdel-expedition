@@ -2,3 +2,5 @@
 .g-lb { text-align: left; }
 .g-cells { font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; letter-spacing: 1px; }
 .g-num { text-align: right; font-variant-numeric: tabular-nums; }
+.t-hp { color: var(--bad); }
+.t-mp { color: var(--mp); }
