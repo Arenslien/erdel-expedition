@@ -2,6 +2,6 @@
 import { inRoom } from './guards.js';
 
 export const inventoryHandlers = {
-  use_item: inRoom((room, name, m) => room.useItem(name, m.id, m.target)),
-  equip: inRoom((room, name, m) => room.equip(name, m.id)),
+  use_item: inRoom((room, name, m) => room.inventory.useItem(name, m.id, m.target)),
+  equip: inRoom((room, name, m) => room.inventory.equip(name, m.id)),
 };

@@ -2,5 +2,5 @@
 import { inRoom } from './guards.js';
 
 export const shopHandlers = {
-  buy: inRoom((room, name, m) => room.buy(name, m.id)),
+  buy: inRoom((room, name, m) => room.shop.buy(name, m.id)),
 };

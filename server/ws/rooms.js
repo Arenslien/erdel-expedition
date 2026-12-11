@@ -1,5 +1,5 @@
 // 열려 있는 방 목록: 만들기·찾기·입장·퇴장
-import { Room } from '../game/room.js';
+import { Room } from '../game/Room.js';
 import { store } from '../game/save/store.js';
 import { send, sendError } from './send.js';
 

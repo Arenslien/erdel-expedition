@@ -2,5 +2,5 @@
 import { inRoom } from './guards.js';
 
 export const growthHandlers = {
-  choose_skill: inRoom((room, name, m) => room.chooseSkill(name, Number(m.index), m.replaceId)),
+  choose_skill: inRoom((room, name, m) => room.growth.choose(name, Number(m.index), m.replaceId)),
 };

@@ -2,8 +2,8 @@
 import { inRoom } from './guards.js';
 
 export const dungeonHandlers = {
-  enter_dungeon: inRoom((room, name) => room.enterDungeon(name)),
-  next_room: inRoom((room, name) => room.nextRoom(name)),
-  open_chest: inRoom((room, name) => room.openChest(name)),
-  leave_dungeon: inRoom((room, name) => room.leaveDungeon(name)),
+  enter_dungeon: inRoom((room, name) => room.dungeons.enter(name)),
+  next_room: inRoom((room, name) => room.dungeons.nextRoom(name)),
+  open_chest: inRoom((room, name) => room.dungeons.openChest(name)),
+  leave_dungeon: inRoom((room, name) => room.dungeons.leave(name)),
 };

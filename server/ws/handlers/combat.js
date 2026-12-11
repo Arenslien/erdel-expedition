@@ -2,5 +2,5 @@
 import { inRoom } from './guards.js';
 
 export const combatHandlers = {
-  act: inRoom((room, name, m) => room.combatAction(name, m.action)),
+  act: inRoom((room, name, m) => room.encounters.act(name, m.action)),
 };

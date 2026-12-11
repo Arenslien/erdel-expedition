@@ -2,7 +2,7 @@
 import { inRoom } from './guards.js';
 
 export const worldHandlers = {
-  move: inRoom((room, name, m) => room.move(name, m.dir)),
-  rest: inRoom((room, name) => room.rest(name)),
-  talk: inRoom((room, name) => room.talk(name)),
+  move: inRoom((room, name, m) => room.world.move(name, m.dir)),
+  rest: inRoom((room, name) => room.world.rest(name)),
+  talk: inRoom((room, name) => room.world.talk(name)),
 };
