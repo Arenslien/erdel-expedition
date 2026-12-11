@@ -1,4 +1,4 @@
-// 상태 탭: 기본 정보는 [항목|값] 한 줄씩, XP는 막대, 나머지는 4열 [항목|값|항목|값].
+// 상태 탭: 이름·레벨은 [항목|값] 한 줄, XP는 막대, 나머지는 4열 [항목|값|항목|값].
 // 칭호·7능력치·스탯 포인트는 아직 서버에 없어서 '-'로 자리만 잡아 둔다.
 import { Component } from '../../../../../core/Component.js';
 import { h } from '../../../../../core/dom.js';
@@ -18,10 +18,9 @@ export class StatTab extends Component {
     const val = (v) => me[v] ?? NONE;
     return h('div', {},
       h('div', { class: 'st' },
-        this.lines([
-          ['이름', me.name], ['직업', `${me.clsName}(${me.role})`],
-          ['레벨', `Lv${me.level}`], ['칭호', val('title')],
-        ]),
+        this.lines([['이름', me.name]]),
+        this.section([['직업', `${me.clsName}(${me.role})`], ['칭호', val('title')]], false),
+        this.lines([['레벨', `Lv${me.level}`]]),
         h('div', { class: 'st-wide' }, maxLv ? h('span', { class: 'dim' }, 'XP 최대 레벨') : textBar('XP', me.xp, me.xpNext)),
         this.section([['HP', `${me.hp} / ${st.hp}`], ['MP', `${me.mp} / ${st.mp}`]], false),
         this.section([
@@ -34,11 +33,9 @@ export class StatTab extends Component {
           ['ATK', st.atk], ['MAG', st.mag],
           ['DEF', st.def], ['RES', st.res],
           ['SPD', st.spd], ['치명', `${st.crit}%`],
-          ['회피', `${st.eva}%`], ['골드', `${me.gold}G`],
+          ['회피', `${st.eva}%`],
         ]),
-        this.lines([['장신구', me.accessory ? me.accessory.name : NONE]]),
       ),
-      me.accessory ? h('div', { class: 'small dim' }, '💍 ' + me.accessory.desc) : null,
       me.poison ? h('div', { class: 'small', style: 'color:#9f9' }, `🤢 중독 (이동 ${me.poison}회)`) : null,
       me.nextBuff ? h('div', { class: 'small', style: 'color:#fd8' }, '✨ 다음 전투 공격 +10%') : null,
     );
