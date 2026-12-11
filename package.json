@@ -1,0 +1,16 @@
+{
+  "name": "erdel-expedition",
+  "version": "0.1.0",
+  "description": "강의실용 멀티플레이 텍스트 RPG — 에르델 원정기 (DEMO)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
