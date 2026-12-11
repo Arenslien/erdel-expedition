@@ -10,7 +10,7 @@ import { createHandlers } from './net/handlers.js';
 import { savedName } from './net/session.js';
 import { Toast } from './common/Toast.js';
 import { ConnBanner } from './common/ConnBanner.js';
-import { initLegacyGame } from './screens/game/legacyGame.js';
+import { BossKey } from './common/BossKey.js';
 
 const store = new Store({
   name: savedName(), // 닉네임 (저장돼 있으면 자동 로그인)
@@ -20,7 +20,13 @@ const store = new Store({
   afterLogin: null,  // 로그인 전에 가려던 주소
   room: null,        // 들어가 있는 방 코드
   game: null,        // 서버 state
-  logEvent: null,    // 서버 log 묶음
+  deadline: 0,       // 전투 턴 마감 시각 (내 시계)
+  logs: [],          // 받은 로그 (최근 400줄)
+  logEvent: null,    // 방금 받은 log 묶음
+  pick: null,        // 전투 행동 바에서 고르는 중인 것 (screens/game/actionPick.js)
+  tab: 'stat',       // 상태창 탭
+  modal: null,       // 열린 모달 { kind, ...props }
+  suppressChoice: null, // '나중에'를 누른 스킬 후보 키
   connected: null,
   toast: null,
 });
@@ -57,7 +63,7 @@ function enterRoute(route, params) {
 
 new Toast().mount(document.body);
 new ConnBanner().mount(document.body);
-initLegacyGame(app);
+new BossKey().mount(document.body);
 localStorage.removeItem('erdel_room'); // 예전 버전의 방 기억 (이제 주소가 방을 기억한다)
 router.resolve();
 socket.connect();

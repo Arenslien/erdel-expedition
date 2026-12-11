@@ -13,3 +13,8 @@ export function h(tag, attrs = {}, ...kids) {
   for (const k of kids.flat()) if (k != null && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
   return e;
 }
+
+// 버튼 한 줄 도우미: btn('라벨', onclick, { disabled, title, cls })
+export function btn(label, onclick, opts = {}) {
+  return h('button', { onclick, disabled: opts.disabled, title: opts.title, class: opts.cls }, label);
+}

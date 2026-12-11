@@ -1,0 +1,25 @@
+#log { flex: 1; overflow-y: auto; padding: 10px 14px; word-break: keep-all; overflow-wrap: anywhere; }
+.l { margin: 2px 0; white-space: pre-wrap; }
+.l .nm { font-weight: bold; }
+.l-chat { color: var(--chat); }
+.l-chat .nm { color: #9fd3ff; }
+.l-action { color: var(--act); }
+.l-action::before { content: "▶ "; }
+.l-ai { color: var(--ai); padding-left: 10px; border-left: 2px solid #4b3f7a; margin: 4px 0; }
+.l-ai .res { color: var(--fg); font-size: 12px; }
+.badge { display: inline-block; font-size: 11px; padding: 0 5px; border-radius: 4px; background: #2a2540; color: #cfc4ff; margin-right: 4px; }
+.l-env, .l-move { color: var(--env); }
+.l-move { color: var(--dim); }
+.l-event, .l-dungeon { color: #e9c46a; }
+.l-npc { color: #a8e6a1; }
+.l-npc .nm { color: #c6f5c0; }
+.l-danger { color: var(--bad); font-weight: bold; }
+.l-turn { color: var(--dim); margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 4px; }
+.l-combat { color: #e3e3e3; }
+.l-skill { color: #ffd88a; }
+.l-enemy { color: #ff9e8a; }
+.l-free { color: var(--ai); }
+.l-doze { color: #8a93a6; font-style: italic; }
+.l-loot { color: var(--good); }
+.l-levelup { color: var(--accent); font-weight: bold; }
+.l-system { color: var(--dim); }

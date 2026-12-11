@@ -1,0 +1,4 @@
+#f-say input { flex: 1; min-width: 0; }
+#timer { min-width: 44px; text-align: right; font-weight: bold; color: var(--accent); }
+#timer.warn { color: var(--bad); animation: blink .5s infinite alternate; }
+@keyframes blink { to { opacity: .4; } }

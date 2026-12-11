@@ -1,0 +1,4 @@
+.sk-item { padding: 5px 0; border-bottom: 1px dashed var(--line); font-size: 12px; }
+.sk-item b { color: var(--fg); }
+.sk-item .d { color: var(--dim); }
+.sk-item .n { color: #ffd88a; }

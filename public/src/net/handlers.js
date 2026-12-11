@@ -3,6 +3,8 @@
 import { showToast } from '../common/Toast.js';
 import { ENTRY_PATHS, saveName } from './session.js';
 
+const MAX_LOGS = 400;
+
 export function createHandlers({ store, router }) {
   const path = () => location.pathname;
 
@@ -40,11 +42,22 @@ export function createHandlers({ store, router }) {
     },
 
     left() {
-      store.set({ room: null, game: null, logEvent: { replace: true, entries: [] } });
+      store.set({ room: null, game: null, modal: null, pick: null, logs: [], logEvent: { replace: true, entries: [] } });
       router.navigate('/lobby');
     },
 
-    log: (m) => store.set({ logEvent: m }),
-    state: (m) => store.set({ game: m }),
+    // 로그는 store.logs에 쌓아 둔다 (방 입장 로그가 'joined'보다 먼저 와서, 채팅 화면이 뜨기 전에 도착하기 때문)
+    log(m) {
+      const logs = m.replace ? [] : store.get('logs');
+      logs.push(...m.entries);
+      if (logs.length > MAX_LOGS) logs.splice(0, logs.length - MAX_LOGS);
+      store.set({ logs, logEvent: m });
+    },
+    // 전투 턴 마감 시각을 내 시계로 바꿔 두고, 턴이 바뀌었거나 전투가 끝났으면 고르던 행동을 비운다
+    state(m) {
+      const pick = store.get('pick');
+      const stale = pick && (!m.combat || pick.turn !== m.combat.turn);
+      store.set({ game: m, deadline: m.combat ? Date.now() + m.combat.remainingMs : 0, ...(stale ? { pick: null } : {}) });
+    },
   };
 }

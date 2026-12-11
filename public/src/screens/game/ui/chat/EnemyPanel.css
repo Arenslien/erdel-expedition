@@ -1,0 +1,6 @@
+#enemies { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #1a1416; border-bottom: 1px solid #3a2326; }
+.enemy { flex: 1; min-width: 140px; padding: 6px 8px; border: 1px solid #3a2326; border-radius: 6px; background: #20171a; }
+.enemy.boss { border-color: var(--accent); }
+.enemy.dead { opacity: .35; }
+.enemy .en { font-size: 13px; }
+.enemy .st { font-size: 11px; color: #ffb38a; }

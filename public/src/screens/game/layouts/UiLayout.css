@@ -1,0 +1,7 @@
+#side { width: 290px; border-left: 1px solid var(--line); overflow-y: auto; background: var(--bg); }
+.panel { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.panel h3 { margin: 0 0 6px; font-size: 12px; color: var(--dim); font-weight: normal; letter-spacing: 1px; }
+@media (max-width: 760px) {
+  #side { width: 100%; max-height: 34vh; border-left: none; border-top: 1px solid var(--line); order: 2; display: flex; overflow-x: auto; overflow-y: hidden; }
+  #side .panel { min-width: 240px; overflow-y: auto; border-right: 1px solid var(--line); border-bottom: none; }
+}

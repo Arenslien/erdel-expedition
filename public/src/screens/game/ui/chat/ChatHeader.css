@@ -1,0 +1,4 @@
+#hud { display: flex; gap: 12px; align-items: center; padding: 6px 12px; background: var(--bg2); border-bottom: 1px solid var(--line); font-size: 13px; white-space: nowrap; overflow-x: auto; }
+#hud-loc { color: var(--accent); font-weight: bold; }
+#hud-code { color: var(--dim); }
+#hud-code b { color: var(--fg); letter-spacing: 2px; }

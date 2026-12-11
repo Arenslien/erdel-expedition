@@ -1,0 +1,4 @@
+.tbar, .pm { display: grid; grid-template-columns: 3em auto 12ch; justify-content: start; column-gap: 8px; font-size: 12px; line-height: 1.6; white-space: pre; }
+.g-lb { text-align: left; }
+.g-cells { font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; letter-spacing: 1px; }
+.g-num { text-align: right; font-variant-numeric: tabular-nums; }
