@@ -1,5 +1,5 @@
-.pm { margin-bottom: 8px; }
+/* 홀로그램 창 안쪽 폭에 맞게: 라벨·막대는 내용만큼, 수치가 나머지 */
+.pm { margin-bottom: 8px; grid-template-columns: auto auto 1fr; column-gap: 6px; }
 .pm.me > b { color: var(--accent); }
 .pm.down { opacity: .5; }
 .pm .fx { grid-column: 1 / -1; font-size: 11px; color: #ffcf7a; white-space: normal; }
-.panel h3.party-title { color: var(--fg); }

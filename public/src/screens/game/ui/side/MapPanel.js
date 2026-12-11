@@ -13,7 +13,7 @@ export class MapPanel extends Component {
   render({ game }) {
     const w = game?.world;
     return h('div', { class: 'panel' },
-      h('h3', {}, '지도 ', h('span', { id: 'map-pos', class: 'dim' }, w ? `(${w.x},${w.y})` : '')),
+      h('h3', {}, '지도 ', h('span', { id: 'map-pos' }, w ? `(${w.x},${w.y})` : '')),
       h('div', { id: 'map' }, w ? this.cells(w) : null));
   }
 

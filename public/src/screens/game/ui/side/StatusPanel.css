@@ -1,3 +1,3 @@
 .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
-.tabs button { flex: 1; padding: 3px; font-size: 12px; }
-.tabs button.on { border-color: var(--accent); color: var(--accent); }
+.tabs button { flex: 1; padding: 3px; font-size: 12px; background: rgba(111, 243, 230, .04); border-color: var(--holo-dim); color: var(--holo-mid); }
+.tabs button.on { background: rgba(111, 243, 230, .16); border-color: var(--holo); color: var(--holo-fg); box-shadow: 0 0 6px rgba(111, 243, 230, .35); }
