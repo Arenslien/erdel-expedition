@@ -1,11 +1,11 @@
-import { CONFIG, CLASSES, WEATHER, ITEMS } from '../data/index.js';
-import { rand, chance, pick, clamp, d20 } from '../util/random.js';
+// 전투 한 판: 턴 진행(15초) · 행동 순서 · 피해 공식. 행동 내용은 playerActions/, enemyActions/ 목록에서
+import { CONFIG, CLASSES, WEATHER } from '../data/index.js';
+import { rand, chance, pick } from '../util/random.js';
 import { josa } from '../util/josa.js';
-import { maxStats, allSkills, hasPassiveItem } from '../character/character.js';
+import { maxStats, hasPassiveItem } from '../character/character.js';
 import { judgeCombat } from '../ai.js';
-
-const TIER_KO = { fumble: '대실패', weak: '약함', normal: '보통', good: '성공', great: '대성공' };
-const TIER_MULT = { fumble: 0, weak: 0.6, normal: 1.0, good: 1.4, great: 1.8 };
+import { PLAYER_ACTIONS } from './playerActions/index.js';
+import { ENEMY_ACTIONS } from './enemyActions/index.js';
 
 export class Combat {
   constructor(room, enemies, opts) {
@@ -167,15 +167,10 @@ export class Combat {
     const c = this.party().find((p) => p.name === name);
     if (!c || c.hp <= 0) return '쓰러진 상태에서는 행동할 수 없습니다.';
     if (this.choices[name]) return '이미 행동을 골랐습니다.';
-    if (action.type === 'skill') {
-      const sk = allSkills(c).find((s) => s.id === action.skillId);
-      if (!sk || sk.kind === 'passive') return '없는 스킬입니다.';
-      if ((this.fx(name).cds[sk.id] || 0) > 0) return '아직 재사용 대기 중입니다.';
-      if (c.mp < sk.mp) return 'MP가 부족합니다.';
-    }
-    if (action.type === 'item') {
-      if (!(c.items[action.itemId] > 0) || !ITEMS[action.itemId]?.use) return '사용할 수 없는 아이템입니다.';
-    }
+    const def = PLAYER_ACTIONS[action.type];
+    if (!def) return '알 수 없는 행동입니다.';
+    const err = def.validate?.(this, c, action);
+    if (err) return err;
     this.choices[name] = action;
     this.room.broadcastState();
     this.tick();
@@ -196,7 +191,7 @@ export class Combat {
     for (const c of party) if (!this.choices[c.name]) this.choices[c.name] = { type: 'doze' };
 
     // 자유 행동 일괄 판정
-    const frees = party.filter((c) => this.choices[c.name].type === 'free');
+    const frees = party.filter((c) => PLAYER_ACTIONS[this.choices[c.name].type]?.judged);
     let interp = {};
     if (frees.length) {
       this.log('🎲 자유 행동 판정 중…', 'system');
@@ -211,26 +206,12 @@ export class Combat {
       if (this.over) return;
     }
 
-    // 턴 플래그 초기화 + 선처리(방어/보호)
+    // 턴 플래그 초기화 + 선처리(방어·감싸기는 이번 턴 모든 행동보다 먼저)
     for (const c of this.party()) { const f = this.fx(c.name); f.defending = false; f.protect = 0; }
     for (const e of this.enemies) { e.defending = false; e.protect = 0; }
     for (const c of party) {
       const ch = this.choices[c.name];
-      const f = this.fx(c.name);
-      if (ch.type === 'defend' || ch.type === 'doze') f.defending = true;
-      if (ch.type === 'free') {
-        const it = interp[c.name];
-        const roll = d20();
-        const bonus = maxStats(c).check;
-        const total = roll + it.creativity + bonus;
-        const tier = roll === 1 ? 'fumble' : roll === 20 || total >= 20 ? 'great' : total >= 15 ? 'good' : total >= 8 ? 'normal' : 'weak';
-        Object.assign(ch, { it, roll, bonus, total, tier });
-        if (it.intent === 'defend' && tier !== 'fumble') f.defending = true;
-        if (it.intent === 'protect' && tier !== 'fumble') {
-          const t = this.aliveParty().find((p) => p.name === it.target && p.name !== c.name) || this.aliveParty().find((p) => p.name !== c.name);
-          if (t) { this.fx(t.name).protect = 40; ch.protectTarget = t.name; }
-        }
-      }
+      PLAYER_ACTIONS[ch.type]?.prepare?.(this, c, ch, { interp });
     }
 
     const order = [
@@ -302,199 +283,11 @@ export class Combat {
     return c ? this.pEnt(c) : null;
   }
 
-  // ───────── 플레이어 행동 ─────────
+  // ───────── 행동 (목록: playerActions/, enemyActions/) ─────────
   playerAct(ent, ch) {
-    const c = ent.char;
-    const ms = maxStats(c);
-    const N = ent.name;
-    switch (ch.type) {
-      case 'doze':
-        this.log(`😴 ${josa(N, '은/는')} 졸았다… (자동 방어)`, 'doze');
-        return;
-      case 'defend': {
-        const mp = Math.round(ms.mp * CONFIG.defendMpPct / 100);
-        c.mp = Math.min(ms.mp, c.mp + mp);
-        this.log(`🛡 ${N} 방어 태세! (받는 피해 -50%, MP +${mp})`);
-        return;
-      }
-      case 'attack': {
-        const t = this.enemyTarget(ch.target);
-        if (!t) return;
-        const r = this.damage(ent, t, 1.0, CLASSES[c.cls].basicElement);
-        this.log(`⚔ ${N}의 ${CLASSES[c.cls].basicName}! → ${this.fmtHit(t, r)}`);
-        return;
-      }
-      case 'skill': return this.castSkill(ent, ch);
-      case 'item': return this.useItem(ent, ch);
-      case 'flee': return this.tryFlee(ent);
-      case 'free': return this.freeAct(ent, ch);
-    }
+    PLAYER_ACTIONS[ch.type]?.run(this, ent, ch);
   }
 
-  castSkill(ent, ch) {
-    const c = ent.char;
-    const sk = allSkills(c).find((s) => s.id === ch.skillId);
-    if (!sk || c.mp < sk.mp || (ent.fx.cds[sk.id] || 0) > 0) {
-      ent.fx.defending = true;
-      this.log(`🛡 ${josa(ent.name, '은/는')} 스킬을 쓰지 못하고 방어했다.`);
-      return;
-    }
-    c.mp -= sk.mp;
-    ent.fx.cds[sk.id] = sk.cd;
-    const parts = [];
-    let single = null;
-    const hitSet = new Set();
-    const targetsFor = (kind) => {
-      if (kind === 'enemy') { single ||= this.enemyTarget(ch.target); return single ? [single] : []; }
-      if (kind === 'enemies') return this.aliveEnemies().map((e) => this.eEnt(e));
-      if (kind === 'ally') return [this.allyTarget(ch.target, ent)];
-      if (kind === 'allies') return this.aliveParty().map((p) => this.pEnt(p));
-      if (kind === 'self') return [ent];
-      if (kind === 'downed') { const d = this.downedTarget(ch.target); return d ? [d] : []; }
-      return [];
-    };
-    const healStat = CLASSES[c.cls].primary === 'mag' ? this.stat(ent, 'mag') : Math.max(this.stat(ent, 'mag'), this.stat(ent, 'atk') * 0.7);
-    for (const e of sk.effects) {
-      const ts = targetsFor(e.target);
-      for (const t of ts) {
-        switch (e.type) {
-          case 'dmg': {
-            const r = this.damage(ent, t, e.mult, sk.element, { critBonus: e.critBonus, sureHit: e.sureHit });
-            if (!r.miss) hitSet.add(t.id);
-            parts.push(this.fmtHit(t, r)); break;
-          }
-          case 'heal': {
-            const n = this.heal(t, healStat * e.mult + (e.flat || 0));
-            parts.push(`${t.name} HP +${n}`); break;
-          }
-          case 'shield': {
-            const base = e.stat === 'def' ? this.stat(ent, 'def') : this.stat(ent, CLASSES[c.cls].primary);
-            const v = Math.round(base * e.mult + (e.flat || 0));
-            t.fx.shield += v;
-            parts.push(`${t.name} 보호막 ${v}`); break;
-          }
-          case 'stun': {
-            if (!this.alive(t)) break;
-            const hadDmg = sk.effects.some((x) => x.type === 'dmg');
-            if (hadDmg && !hitSet.has(t.id)) break;
-            if (this.tryStun(t, e.chance)) parts.push(`${t.name} 기절!`);
-            break;
-          }
-          case 'dot': {
-            if (!this.alive(t)) break;
-            const per = this.dotFrom(ent, t, e.mult, sk.element, e.turns);
-            parts.push(`${t.name} 지속피해 ${per}×${e.turns}턴`); break;
-          }
-          case 'buff':
-            t.fx.buffs.push({ stats: e.stats, pct: e.pct, turns: e.turns + 1 });
-            if (ts.length === 1 || t === ts[0]) parts.push(`${ts.length > 1 ? '파티' : t.name} ${e.stats.map((s) => s.toUpperCase()).join('·')} +${e.pct}${e.stats[0] === 'eva' ? '%p' : '%'}`);
-            break;
-          case 'debuff':
-            if (!this.alive(t)) break;
-            t.fx.buffs.push({ stats: e.stats, pct: -e.pct, turns: e.turns + 1 });
-            parts.push(`${t.name} ${e.stats.map((s) => s.toUpperCase()).join('·')} -${e.pct}%`); break;
-          case 'taunt':
-            ent.fx.taunt = e.turns + 1;
-            parts.push(`적의 시선을 끈다 (${e.turns}턴)`); break;
-          case 'revive': {
-            const n = Math.round(this.maxHp(t) * e.pct / 100);
-            t.char.hp = n;
-            parts.push(`✨ ${josa(t.name, '이/가')} 일어났다! (HP ${n})`); break;
-          }
-        }
-      }
-      if (e.type === 'revive' && !ts.length) parts.push('쓰러진 동료가 없다');
-    }
-    this.log(`✨ ${ent.name}의 [${sk.name}]! → ${parts.join(' · ') || '효과 없음'}`, 'skill');
-  }
-
-  useItem(ent, ch) {
-    const c = ent.char;
-    const it = ITEMS[ch.itemId];
-    if (!it?.use || !(c.items[ch.itemId] > 0)) { this.log(`${josa(ent.name, '은/는')} 가방을 뒤적였지만 아무것도 없었다.`); return; }
-    let t;
-    if (it.use.target === 'downed') {
-      t = this.downedTarget(ch.target);
-      if (!t) { this.log(`${ent.name}: 쓰러진 동료가 없다.`); return; }
-    } else t = this.allyTarget(ch.target, ent);
-    c.items[ch.itemId]--;
-    const tm = maxStats(t.char);
-    let res = '';
-    if (it.use.type === 'heal_pct') res = `HP +${this.heal(t, tm.hp * it.use.pct / 100)}`;
-    else if (it.use.type === 'mp_pct') { const n = Math.round(tm.mp * it.use.pct / 100); t.char.mp = Math.min(tm.mp, t.char.mp + n); res = `MP +${n}`; }
-    else if (it.use.type === 'cure') { t.fx.dots = []; t.char.poison = 0; res = `해독 · HP +${this.heal(t, tm.hp * it.use.pct / 100)}`; }
-    else if (it.use.type === 'revive') { t.char.hp = Math.round(tm.hp * it.use.pct / 100); res = `✨ ${josa(t.name, '이/가')} 일어났다!`; }
-    this.log(`🧪 ${josa(ent.name, '이/가')} ${josa(it.name, '을/를')} 사용 → ${t.name} ${res}`);
-  }
-
-  tryFlee(ent) {
-    if (this.fleeTried) return;
-    this.fleeTried = true;
-    if (!this.opts.canFlee) { this.log(`🏃 ${josa(ent.name, '이/가')} 도망치려 했지만… 도망칠 수 없다!`); return; }
-    const avg = (arr) => arr.reduce((s, x) => s + x, 0) / Math.max(1, arr.length);
-    const ps = avg(this.aliveParty().map((c) => this.stat(this.pEnt(c), 'spd')));
-    const es = avg(this.aliveEnemies().map((e) => e.spd));
-    const p = clamp(40 + (ps - es) * 2, 10, 85);
-    if (chance(p)) { this.log(`🏃 ${josa(ent.name, '이/가')} 외쳤다. "튀어!" — 도망 성공! (${Math.round(p)}%)`); this.finish('flee'); }
-    else this.log(`🏃 도망 실패! (${Math.round(p)}%)`);
-  }
-
-  applyStatus(t, effect, src) {
-    switch (effect) {
-      case 'stun': return this.tryStun(t, 100) ? `${t.name} 기절!` : `${t.name} 기절 저항!`;
-      case 'weaken': t.fx.buffs.push({ stats: ['atk', 'mag'], pct: -20, turns: 3 }); return `${t.name} 약화 (공격 -20%)`;
-      case 'expose': t.fx.buffs.push({ stats: ['def', 'res'], pct: -20, turns: 3 }); return `${t.name} 빈틈 노출 (방어 -20%)`;
-      case 'burn': { const per = this.dotFrom(src, t, 0.2, '자연', 2); return `${t.name} 지속피해 ${per}×2턴`; }
-      default: return '';
-    }
-  }
-
-  freeAct(ent, ch) {
-    const { it, roll, bonus, total, tier } = ch;
-    const c = ent.char;
-    const ms = maxStats(c);
-    const mult = TIER_MULT[tier];
-    const proc = tier === 'great' || (tier === 'good' && chance(30));
-    const mod = it.creativity + bonus;
-    const dice = `🎲 d20 ${roll}${mod ? (mod > 0 ? '+' : '') + mod : ''} = ${total} [${TIER_KO[tier]}]`;
-    this.log(`💬 ${it.narration}`, 'free');
-    let res = '';
-    if (tier === 'fumble') {
-      const n = Math.max(1, Math.round(ms.hp * 0.05));
-      this.hurt(ent, n);
-      res = `대실패! 스스로 ${n} 피해${this.downTag(ent)}`;
-    } else {
-      switch (it.intent) {
-        case 'attack': {
-          const t = this.enemyTarget(it.target);
-          if (!t) break;
-          const r = this.damage(ent, t, mult, it.element, { sureHit: tier === 'good' || tier === 'great' });
-          res = this.fmtHit(t, r);
-          if (!r.miss && proc && this.alive(t) && it.effect !== 'none') res += ' · ' + this.applyStatus(t, it.effect, ent);
-          break;
-        }
-        case 'defend': res = '방어 성공 (받는 피해 -50%)'; break;
-        case 'protect': res = ch.protectTarget ? `${josa(ch.protectTarget, '을/를')} 감싼다 (받는 피해 -40%)` : '지킬 동료가 없다'; break;
-        case 'heal': {
-          const t = this.allyTarget(it.target, ent);
-          const amt = c.cls === 'priest' ? this.stat(ent, 'mag') * 0.8 * mult : maxStats(t.char).hp * 0.08 * mult;
-          res = `${t.name} HP +${this.heal(t, amt)}`;
-          break;
-        }
-        case 'disrupt': {
-          const t = this.enemyTarget(it.target);
-          if (!t) break;
-          t.fx.buffs.push({ stats: ['atk', 'mag'], pct: -15, turns: 3 });
-          res = `${t.name} 교란 (공격 -15%)`;
-          if (proc && it.effect !== 'none') res += ' · ' + this.applyStatus(t, it.effect, ent);
-          break;
-        }
-      }
-    }
-    this.log(`   ${dice} → ${res || '효과 없음'}`, 'free');
-  }
-
-  // ───────── 적 행동 ─────────
   enemyAct(ent) {
     const e = ent.e;
     const targets = this.aliveParty().filter((c) => this.room.hasMember(c.name)).map((c) => this.pEnt(c));
@@ -502,37 +295,8 @@ export class Combat {
     const taunter = targets.find((t) => t.fx.taunt > 0);
     const one = () => taunter || pick(targets);
     const useSkill = e.skills.length && chance(e.isBoss ? CONFIG.bossSkillChance : CONFIG.monsterSkillChance);
-    const sk = useSkill ? pick(e.skills) : null;
-    const el = e.elem;
-    const name = e.name;
-    switch (sk) {
-      case 'strike': { const t = one(); this.log(`💥 ${name}의 강타! → ${this.fmtHit(t, this.damage(ent, t, 1.4, el))}`, 'enemy'); break; }
-      case 'aoe': {
-        const parts = targets.map((t) => this.fmtHit(t, this.damage(ent, t, 0.8, el)));
-        this.log(`🌀 ${name}의 광역 공격! → ${parts.join(' / ')}`, 'enemy'); break;
-      }
-      case 'poison': {
-        const t = one(); const r = this.damage(ent, t, 0.8, el);
-        let s = this.fmtHit(t, r);
-        if (!r.miss && this.alive(t)) s += ` · 중독 ${this.dotFrom(ent, t, 0.2, '자연', 3)}×3턴`;
-        this.log(`🧪 ${name}의 독 공격! → ${s}`, 'enemy'); break;
-      }
-      case 'stun': {
-        const t = one(); const r = this.damage(ent, t, 0.9, el);
-        let s = this.fmtHit(t, r);
-        if (!r.miss && this.alive(t) && this.tryStun(t, 25)) s += ' · 기절!';
-        this.log(`💫 ${name}의 내려찍기! → ${s}`, 'enemy'); break;
-      }
-      case 'heal_self': this.log(`💚 ${josa(name, '이/가')} 상처를 회복한다. HP +${this.heal(ent, e.maxHp * 0.15)}`, 'enemy'); break;
-      case 'buff': e.buffs.push({ stats: ['atk', 'mag'], pct: 20, turns: 4 }); this.log(`🔥 ${josa(name, '이/가')} 포효하며 힘을 끌어올린다! (공격 +20%)`, 'enemy'); break;
-      case 'drain': {
-        const t = one(); const r = this.damage(ent, t, 1.0, el);
-        const h = r.miss ? 0 : this.heal(ent, r.dmg * 0.5);
-        this.log(`🩸 ${name}의 흡혈! → ${this.fmtHit(t, r)}${h ? ` · ${name} HP +${h}` : ''}`, 'enemy'); break;
-      }
-      case 'curse': { const t = one(); t.fx.buffs.push({ stats: ['atk', 'mag'], pct: -20, turns: 3 }); this.log(`🕯 ${name}의 저주! → ${t.name} 공격 -20%`, 'enemy'); break; }
-      default: { const t = one(); this.log(`🗡 ${name}의 공격 → ${this.fmtHit(t, this.damage(ent, t, 1.0, el))}`, 'enemy'); }
-    }
+    const act = (useSkill && ENEMY_ACTIONS[pick(e.skills)]) || ENEMY_ACTIONS.basic;
+    act(this, ent, { targets, one });
   }
 
   // ───────── 클라이언트용 ─────────

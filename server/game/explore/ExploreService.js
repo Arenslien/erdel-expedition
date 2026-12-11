@@ -1,11 +1,10 @@
-// 탐험 행동 (/이름 행동, 전투 밖): d20 판정 → AI/규칙이 결과 종류와 묘사 선택 → 결과 적용
-import { CONFIG, ITEMS } from '../data/index.js';
-import { randInt, pick, d20 } from '../util/random.js';
-import { maxStats, addItem } from '../character/character.js';
+// 탐험 행동 (/이름 행동, 전투 밖): d20 판정 → AI/규칙이 결과 종류와 묘사 선택 → 결과 목록(outcomes/)에서 적용
+import { CONFIG } from '../data/index.js';
+import { d20 } from '../util/random.js';
+import { maxStats } from '../character/character.js';
 import { judgeExplore } from '../ai.js';
 import { tileFeatures } from '../world/tile.js';
-
-const OUTCOME_KO = { hp_cost: '체력', mp_cost: '마나', trap: '함정' };
+import { OUTCOMES } from './outcomes/index.js';
 
 export class ExploreService {
   constructor(room) {
@@ -43,48 +42,19 @@ export class ExploreService {
       place, noMonster: inDungeon || b.safe,
     });
     if (!room.members.has(name)) return;
-    // 기다리는 사이 상황이 바뀌었으면 몬스터 결과는 무시
-    let outcome = r.outcome;
-    if (outcome === 'monster' && room.mode !== 'explore') outcome = 'nothing';
-    if (outcome === 'secret' && !secretHere) outcome = 'nothing';
 
-    const res = this.applyOutcome(outcome, { char, ms, total, b, f });
+    const ctx = { char, ms, total, b, f, secretHere };
+    const outcome = this.resolveOutcome(r.outcome, ctx);
+    const res = outcome.apply(room, ctx);
     room.log('ai', r.narration, { name, roll, total, tier, result: res, ai: r.ai });
-    if (outcome === 'monster') { room.encounters.startEncounter(); return; }
+    if (outcome.after) return outcome.after(room);
     room.broadcastState();
   }
 
-  // 결과 종류에 맞게 캐릭터·파티에 반영하고, 결과 문장을 돌려준다
-  applyOutcome(outcome, { char, ms, total, b, f }) {
-    const room = this.room;
-    const lvl = b.lv ? b.lv[1] : 1;
-    switch (outcome) {
-      case 'hp_cost': case 'trap': {
-        let pct = outcome === 'trap' ? randInt(8, 15) : randInt(3, 8);
-        if (outcome === 'trap' && total >= 14) pct = Math.ceil(pct / 2);
-        const n = Math.max(1, Math.round(ms.hp * pct / 100));
-        char.hp = Math.max(1, char.hp - n);
-        return `${OUTCOME_KO[outcome]} HP -${n}`;
-      }
-      case 'mp_cost': {
-        const n = Math.max(1, Math.round(ms.mp * randInt(5, 10) / 100));
-        char.mp = Math.max(0, char.mp - n);
-        return `MP -${n}`;
-      }
-      case 'item': {
-        const id = pick(b.loot || ['potion']);
-        addItem(char, id);
-        return `${ITEMS[id].name} 획득!`;
-      }
-      case 'gold': { const g = lvl * randInt(2, 5); char.gold += g; return `골드 +${g}`; }
-      case 'buff': char.nextBuff = true; return '다음 전투 공격 +10%';
-      case 'secret': {
-        const [key, def] = f.ancient;
-        room.discovered.add(key);
-        for (const c of room.partyChars()) { c.discovered ||= []; if (!c.discovered.includes(key)) c.discovered.push(key); }
-        return `🗿 고대 던전 「${def.name}」 발견! [던전 입장] 가능`;
-      }
-      default: return '';
-    }
+  // 판정을 기다리는 사이 상황이 바뀌어 일어날 수 없게 된 결과는 '별일 없음'으로
+  resolveOutcome(key, ctx) {
+    const outcome = OUTCOMES[key];
+    if (!outcome || (outcome.allowed && !outcome.allowed(this.room, ctx))) return OUTCOMES.nothing;
+    return outcome;
   }
 }
