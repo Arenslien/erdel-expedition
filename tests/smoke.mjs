@@ -148,6 +148,8 @@ async function run() {
   }
   const css = await fetch(`${BASE}/style.css`);
   check('정적 파일(style.css)', css.status === 200 && css.headers.get('content-type').includes('text/css'));
+  const router = await fetch(`${BASE}/src/core/Router.js`);
+  check('화면 라우터 모듈(/src/core/Router.js)', router.status === 200 && router.headers.get('content-type').includes('javascript'));
   const missing = await fetch(`${BASE}/game/AB12/extra`);
   check('없는 주소는 404', missing.status === 404, String(missing.status));
   const escape = await fetch(`${BASE}/..%2f..%2fpackage.json`);

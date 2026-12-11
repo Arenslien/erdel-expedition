@@ -1,4 +1,5 @@
-'use strict';
+import { Router } from '/src/core/Router.js';
+
 const $ = (s) => document.querySelector(s);
 function h(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -24,6 +25,10 @@ let tab = 'stat';
 let suppressChoice = null;
 let lastPendingKey = null;
 let modalKind = null;
+let loggedIn = false;    // 서버가 login_ok를 보냈는가
+let currentRoom = null;  // 들어가 있는 방 코드
+let classData = null;    // 직업 선택 화면에 그릴 need_class 내용
+let afterLogin = null;   // 로그인 전에 가려던 주소 (로그인 뒤 이어서 이동)
 
 // ───────── 연결 ─────────
 function connect() {
@@ -33,14 +38,48 @@ function connect() {
     if (myName) send({ t: 'login', name: myName });
   };
   ws.onmessage = (ev) => onMsg(JSON.parse(ev.data));
-  ws.onclose = () => { $('#conn').classList.remove('hidden'); setTimeout(connect, 2000); };
+  ws.onclose = () => {
+    loggedIn = false;
+    currentRoom = null; // 다시 연결되면 지금 주소의 방에 다시 들어간다
+    $('#conn').classList.remove('hidden');
+    setTimeout(connect, 2000);
+  };
 }
 const send = (m) => ws && ws.readyState === 1 && ws.send(JSON.stringify(m));
 
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.classList.add('hidden');
-  $(id).classList.remove('hidden');
+  if (id) $(id).classList.remove('hidden');
 }
+
+// ───────── 화면 주소 ─────────
+// 로그인이 필요한 화면: 아직이면 가려던 주소를 기억해 두고 로그인 화면으로
+const needLogin = (enter) => (params) => {
+  if (loggedIn) return enter(params);
+  afterLogin = location.pathname;
+  if (myName) show(null); // 저장된 닉네임으로 자동 로그인 중 → login_ok를 기다린다
+  else router.navigate('/login', { replace: true });
+};
+
+const router = new Router([
+  { path: '/', enter: () => {
+    if (loggedIn) return router.navigate('/lobby', { replace: true });
+    if (myName) return show(null); // 자동 로그인을 기다렸다가 로비로
+    router.navigate('/login', { replace: true });
+  } },
+  { path: '/login', enter: () => show('#scr-login') },
+  { path: '/class', enter: () => (classData ? showClasses(classData) : router.navigate('/login', { replace: true })) },
+  { path: '/lobby', enter: needLogin(() => {
+    if (currentRoom) return send({ t: 'leave_room' }); // 게임에서 뒤로 가기 → 방에서 나간다 ('left'가 오면 로비 표시)
+    show('#scr-lobby');
+  }) },
+  { path: '/game/:code', enter: needLogin(({ code }) => {
+    if (currentRoom === code.toUpperCase()) { show('#scr-game'); $('#in-say').focus(); return; }
+    send({ t: 'join_room', code }); // 'joined'가 오면 게임 화면 표시
+  }) },
+], { fallback: '/' });
+
+const ENTRY_PATHS = ['/', '/login', '/class'];
 
 function toast(msg, info) {
   const t = $('#toast');
@@ -52,35 +91,38 @@ function toast(msg, info) {
 
 function onMsg(m) {
   switch (m.t) {
-    case 'need_class': return showClasses(m);
+    case 'need_class':
+      classData = m;
+      return router.navigate('/class');
     case 'login_ok': {
+      loggedIn = true;
       myName = m.name;
       localStorage.setItem('erdel_name', myName);
       $('#lobby-hello').textContent = `${m.name} (${m.clsName} Lv${m.level}) 어서 오세요!`;
       $('#lobby-ai').textContent = '🤖 AI 게임마스터: ' + m.ai;
-      const saved = localStorage.getItem('erdel_room');
-      if (saved) send({ t: 'join_room', code: saved });
-      else show('#scr-lobby');
-      return;
+      const target = afterLogin || (ENTRY_PATHS.includes(location.pathname) ? '/lobby' : location.pathname);
+      afterLogin = null;
+      return router.navigate(target, { replace: true });
     }
     case 'error':
-      if (/그런 방이 없습니다/.test(m.msg) && localStorage.getItem('erdel_room')) {
-        localStorage.removeItem('erdel_room');
-        show('#scr-lobby');
+      if (!loggedIn && /닉네임|이미 접속/.test(m.msg)) {
+        localStorage.removeItem('erdel_name');
+        myName = '';
+        router.navigate('/login', { replace: true });
       }
-      if (/닉네임|이미 접속/.test(m.msg) && !S) { localStorage.removeItem('erdel_name'); myName = ''; show('#scr-login'); }
+      // 방 참가 실패 (없는 방·가득 참) → 로비로
+      if (loggedIn && !currentRoom && location.pathname.startsWith('/game/')) router.navigate('/lobby', { replace: true });
       return toast(m.msg);
     case 'toast': return toast(m.msg, true);
     case 'joined':
-      localStorage.setItem('erdel_room', m.code);
-      show('#scr-game');
-      $('#in-say').focus();
-      return;
+      currentRoom = m.code;
+      // 주소로 들어온 경우(/game/ab12)는 대문자 주소로 바꾸기만 하고 기록은 남기지 않는다
+      return router.navigate(`/game/${m.code}`, { replace: location.pathname.toUpperCase() === `/GAME/${m.code}` });
     case 'left':
-      localStorage.removeItem('erdel_room');
+      currentRoom = null;
       S = null;
       $('#log').innerHTML = '';
-      return show('#scr-lobby');
+      return router.navigate('/lobby');
     case 'log':
       if (m.replace) $('#log').innerHTML = '';
       for (const e of m.entries) addLog(e);
@@ -118,7 +160,7 @@ function showClasses(m) {
 
 $('#b-create').addEventListener('click', () => send({ t: 'create_room' }));
 $('#f-join').addEventListener('submit', (e) => { e.preventDefault(); send({ t: 'join_room', code: $('#in-code').value }); });
-$('#b-logout').addEventListener('click', () => { localStorage.removeItem('erdel_name'); localStorage.removeItem('erdel_room'); location.reload(); });
+$('#b-logout').addEventListener('click', () => { localStorage.removeItem('erdel_name'); location.href = '/login'; });
 $('#b-leave').addEventListener('click', () => { if (confirm('원정대를 떠날까요? (캐릭터는 저장됩니다)')) send({ t: 'leave_room' }); });
 
 // ───────── 로그 ─────────
@@ -481,4 +523,6 @@ setInterval(() => {
 }, 100);
 
 if (myName) $('#in-name').value = myName;
+localStorage.removeItem('erdel_room'); // 예전 버전의 방 기억 (이제 주소가 방을 기억한다)
+router.resolve();
 connect();
