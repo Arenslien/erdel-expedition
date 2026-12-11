@@ -340,7 +340,6 @@ function renderTab() {
       me.accessory ? h('div', { class: 'small dim' }, '💍 ' + me.accessory.desc) : null,
       me.poison ? h('div', { class: 'small', style: 'color:#9f9' }, `🤢 중독 (이동 ${me.poison}회)`) : null,
       me.nextBuff ? h('div', { class: 'small', style: 'color:#fd8' }, '✨ 다음 전투 공격 +10%') : null,
-      h('div', { class: 'small dim', style: 'margin-top:6px' }, '🤖 ' + S.room.ai),
     ].filter(Boolean));
   } else if (tab === 'skill') {
     for (const s of me.skills) box.append(skillRow(s));
