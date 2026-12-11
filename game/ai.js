@@ -1,6 +1,8 @@
 // AI 게임마스터: Gemini → Groq → 규칙 기반 (무료 운영)
-import { CONFIG, CLASSES, ELEMENTS, EXPLORE_WEIGHTS, GOOD_OUTCOMES, INVESTIGATE_WORDS } from './data.js';
-import { pick, weighted, josa, ACTIVE_EFFECT_KEYS, PASSIVE_EFFECT_KEYS } from './rules.js';
+import { CONFIG, CLASSES, ELEMENTS, EXPLORE_WEIGHTS, GOOD_OUTCOMES, INVESTIGATE_WORDS } from './data/index.js';
+import { pick, weighted } from './util/random.js';
+import { josa } from './util/josa.js';
+import { ACTIVE_EFFECT_KEYS, PASSIVE_EFFECT_KEYS } from './growth/skillBuilder.js';
 
 const env = (k, d) => process.env[k] || d;
 let dailyCount = 0;

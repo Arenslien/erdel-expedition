@@ -1,14 +1,15 @@
 import {
   CONFIG, CLASSES, MAP, START, BIOMES, WEATHER, MONSTERS, BOSSES, BOSS_MODS, MONSTER_FORMULA,
   DUNGEONS, ANCIENTS, NPCS, ITEMS, ACCESSORIES, VILLAGE_SHOP,
-} from './data.js';
-import {
-  rand, randInt, chance, pick, clamp, d20, weighted, josa, jo, maxStats, gainXp, xpToNext, allSkills,
-  hasPassiveItem, addItem, buildActiveSkill, buildPassiveSkill, describeEffects, skillSelectTarget,
-} from './rules.js';
+} from './data/index.js';
+import { randInt, chance, pick, clamp, d20, weighted } from './util/random.js';
+import { josa, jo } from './util/josa.js';
+import { maxStats, allSkills, hasPassiveItem, addItem } from './character/character.js';
+import { gainXp, xpToNext } from './growth/leveling.js';
+import { buildActiveSkill, buildPassiveSkill, describeEffects, skillSelectTarget } from './growth/skillBuilder.js';
 import { Combat } from './combat.js';
 import { judgeExplore, generateSkills, aiStatus } from './ai.js';
-import { store } from './store.js';
+import { store } from './save/store.js';
 
 const DIRS = { 북: [0, -1], 남: [0, 1], 동: [1, 0], 서: [-1, 0] };
 const MOVE_RE = /(북|남|동|서)\s*(쪽)?\s*(으로)?\s*(간다|가자|가|이동|걷는다|걸어|걸어간다|달린다|달려|향한다|향해|전진)/;

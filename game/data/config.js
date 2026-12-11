@@ -1,0 +1,47 @@
+// 수치는 docs/밸런싱.md 와 1:1 대응. 바꿀 때는 문서도 같이 고칠 것.
+// 게임 전반 설정값과 속성 목록
+
+export const CONFIG = {
+  turnSeconds: 15,
+  typingBonusSeconds: 5,
+  maxParty: 4,
+  moveCooldownMs: 700,
+  exploreCooldownMs: 10000,
+  roomAiPerMinute: 12,
+  aiTimeoutMs: 6000,
+  weatherEvery: 6,
+  dayNightEvery: 8,
+  nightEncounterBonus: 10,
+  nightMonsterBonus: 10,
+  nightTempDrop: 8,
+  desertNightTempDrop: 20,
+  moveRegenPct: 2,
+  heatThreshold: 35,
+  heatPct: 3,
+  coldThreshold: -10,
+  coldMovePct: 3,
+  coldTurnPct: 2,
+  swampPoisonChance: 15,
+  poisonMoves: 3,
+  poisonPct: 4,
+  fieldBossChance: 6,
+  fieldBossCooldownMs: 10 * 60 * 1000,
+  dropChance: 25,
+  wipeGoldLossPct: 10,
+  reviveAfterWinPct: 20,
+  turnMpRegenPct: 4,
+  defendMpPct: 5,
+  maxLevel: 10,
+  xpTable: [0, 30, 60, 100, 150, 210, 280, 360, 450, 550], // xpTable[L] = L -> L+1
+  startGold: 50,
+  startItems: { potion: 2 },
+  activeSlots: 4,
+  passiveSlots: 3,
+  baseHit: 95,
+  minHit: 30,
+  critMult: 1.6,
+  monsterSkillChance: 30,
+  bossSkillChance: 45,
+};
+
+export const ELEMENTS = ['물리', '화염', '냉기', '번개', '신성', '암흑', '자연'];

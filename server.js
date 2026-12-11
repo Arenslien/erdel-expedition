@@ -8,10 +8,10 @@ import { WebSocketServer } from 'ws';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* .env 없음 */ }
 
-const { CLASSES, BASE_SKILLS } = await import('./game/data.js');
-const { newChar, validName } = await import('./game/rules.js');
+const { CLASSES, BASE_SKILLS } = await import('./game/data/index.js');
+const { newChar, validName } = await import('./game/character/character.js');
 const { Room } = await import('./game/room.js');
-const { store } = await import('./game/store.js');
+const { store } = await import('./game/save/store.js');
 const { aiStatus } = await import('./game/ai.js');
 
 const PORT = Number(process.env.PORT || 3000);

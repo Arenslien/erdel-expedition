@@ -1,5 +1,7 @@
-import { CONFIG, CLASSES, WEATHER, ITEMS } from './data.js';
-import { rand, chance, pick, clamp, d20, josa, maxStats, allSkills, hasPassiveItem } from './rules.js';
+import { CONFIG, CLASSES, WEATHER, ITEMS } from './data/index.js';
+import { rand, chance, pick, clamp, d20 } from './util/random.js';
+import { josa } from './util/josa.js';
+import { maxStats, allSkills, hasPassiveItem } from './character/character.js';
 import { judgeCombat } from './ai.js';
 
 const TIER_KO = { fumble: '대실패', weak: '약함', normal: '보통', good: '성공', great: '대성공' };
