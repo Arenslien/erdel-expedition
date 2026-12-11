@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>에르델 원정기</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>⚔</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 로그인 -->
+<section id="scr-login" class="screen center">
+  <pre class="logo">
+ ███████╗██████╗ ██████╗ ███████╗██╗
+ ██╔════╝██╔══██╗██╔══██╗██╔════╝██║
+ █████╗  ██████╔╝██║  ██║█████╗  ██║
+ ██╔══╝  ██╔══██╗██║  ██║██╔══╝  ██║
+ ███████╗██║  ██║██████╔╝███████╗███████╗
+ ╚══════╝╚═╝  ╚═╝╚═════╝ ╚══════╝╚══════╝</pre>
+  <h1>에르델 원정기</h1>
+  <p class="dim">강의 중 졸음 퇴치 멀티플레이 텍스트 RPG · ESC = 보스키</p>
+  <form id="f-login" class="row">
+    <input id="in-name" maxlength="4" placeholder="닉네임 (2글자)" autocomplete="off" required>
+    <button>시작</button>
+  </form>
+  <p class="dim small">같은 닉네임으로 다시 접속하면 캐릭터가 이어집니다.</p>
+</section>
+
+<!-- 직업 선택 -->
+<section id="scr-class" class="screen center hidden">
+  <h2><span id="cls-name"></span>, 직업을 고르세요</h2>
+  <div id="cls-list" class="cls-grid"></div>
+</section>
+
+<!-- 로비 -->
+<section id="scr-lobby" class="screen center hidden">
+  <h2 id="lobby-hello"></h2>
+  <p class="dim" id="lobby-ai"></p>
+  <div class="lobby-box">
+    <button id="b-create" class="big">⚔ 새 원정대 만들기</button>
+    <div class="or">또는</div>
+    <form id="f-join" class="row">
+      <input id="in-code" maxlength="4" placeholder="방 코드" autocomplete="off">
+      <button>참가</button>
+    </form>
+  </div>
+  <button id="b-logout" class="link">다른 닉네임으로</button>
+</section>
+
+<!-- 게임 -->
+<section id="scr-game" class="screen hidden">
+  <header id="hud">
+    <span id="hud-loc"></span>
+    <span id="hud-env"></span>
+    <span class="spacer"></span>
+    <span id="hud-code" title="친구에게 이 코드를 알려주세요"></span>
+    <button id="b-leave" class="tiny">나가기</button>
+  </header>
+  <div id="layout">
+    <main id="main">
+      <div id="enemies" class="hidden"></div>
+      <div id="log"></div>
+      <div id="controls">
+        <div id="bar"></div>
+        <form id="f-say" class="row">
+          <button type="button" id="b-act" class="tiny" title="행동 입력">/행동</button>
+          <input id="in-say" autocomplete="off" maxlength="200">
+          <span id="timer"></span>
+          <button>↵</button>
+        </form>
+      </div>
+    </main>
+    <aside id="side">
+      <div class="panel"><h3>파티</h3><div id="party"></div></div>
+      <div class="panel"><h3>지도 <span id="map-pos" class="dim"></span></h3><div id="map"></div></div>
+      <div class="panel">
+        <div class="tabs"><button data-tab="stat" class="on">상태</button><button data-tab="skill">스킬</button><button data-tab="bag">가방</button></div>
+        <div id="tab-body"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- 모달 -->
+<div id="modal" class="hidden"><div id="modal-box"></div></div>
+<div id="toast"></div>
+<div id="conn" class="hidden">서버 연결 중…</div>
+
+<!-- 보스키 -->
+<div id="boss" class="hidden">
+  <div class="note">
+    <div class="note-head">📄 자료구조_3주차_필기.pdf — 1 / 14</div>
+    <h1>3주차. 연결 리스트 (Linked List)</h1>
+    <h2>1. 배열의 한계</h2>
+    <ul><li>크기가 고정 → 삽입/삭제 시 원소 이동 O(n)</li><li>메모리 연속 할당 필요</li></ul>
+    <h2>2. 단순 연결 리스트</h2>
+    <ul><li>노드 = 데이터 필드 + 링크 필드</li><li>head 포인터가 첫 노드를 가리킴</li><li>마지막 노드의 link = NULL</li></ul>
+    <pre>typedef struct ListNode {
+    element data;
+    struct ListNode *link;
+} ListNode;</pre>
+    <h2>3. 삽입 연산</h2>
+    <ul><li>insert_first(): O(1)</li><li>insert(pre, value): pre 다음에 삽입 — O(1)</li><li>※ 시험: 탐색 후 삽입은 O(n) ← 교수님 강조!!</li></ul>
+    <h2>4. 원형 / 이중 연결 리스트</h2>
+    <ul><li>원형: 마지막 노드가 첫 노드를 가리킴</li><li>이중: llink, rlink — 역방향 탐색 가능</li></ul>
+  </div>
+</div>
+
+<script src="client.js"></script>
+</body>
+</html>
